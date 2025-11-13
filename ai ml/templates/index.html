@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Member Question Answering System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Member Question Answering System</h1>
+        <form id="qaForm">
+            <input type="text" id="question" name="question" placeholder="Ask a question..." required>
+            <button type="submit">Ask</button>
+        </form>
+        <div id="responseBox"></div>
+        <div id="topResults"></div>
+        <a href="/history" class="history-link">View History</a>
+    </div>
+
+    <script>
+        const form = document.getElementById("qaForm");
+        const responseBox = document.getElementById("responseBox");
+        const topResults = document.getElementById("topResults");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const question = document.getElementById("question").value;
+            responseBox.innerHTML = "⏳ Fetching answer...";
+            topResults.innerHTML = "";
+
+            const res = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question })
+            });
+            const data = await res.json();
+
+            responseBox.innerHTML = `<p><b>Answer:</b> ${data.answer}</p>`;
+
+            if (data.top_results && data.top_results.length > 1) {
+                let list = "<h3>Top Similar Messages:</h3><ul>";
+                data.top_results.forEach(r => {
+                    list += `<li><b>${r.name}</b>: ${r.message} <span class="score">(confidence: ${r.confidence})</span></li>`;
+                });
+                list += "</ul>";
+                topResults.innerHTML = list;
+            }
+        });
+    </script>
+</body>
+</html>
